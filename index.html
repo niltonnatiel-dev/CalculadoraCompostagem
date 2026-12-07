@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de leira · Fazenda Paraná</title>
+</head>
+<body>
+<style data-artifact-kit>
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap");
+
+:root, .a-page {
+  --a-seed: #d4562b; --a-glow: #ff8f5c; --a-paper: #f1ebdd; --a-ink: #10231b; --a-night: #0f211a; --a-chalk: #f2ead9;
+  --a-display: "Geist", system-ui, sans-serif; --a-body: "Geist", system-ui, sans-serif;
+  --a-radius: 2px;
+}
+:root:has([data-look="ember"]), [data-look="ember"] { --a-seed: #d6452b; --a-glow: #ff6a4a; --a-paper: #f4ede2; --a-ink: #191512; --a-night: #191512; --a-chalk: #f3ece1; }
+:root:has([data-look="ink"]), [data-look="ink"] { --a-seed: #1f4fd1; --a-glow: #7d9cff; --a-paper: #f5f5f2; --a-ink: #101114; --a-night: #101216; --a-chalk: #f0f0ec; }
+:root:has([data-look="navy"]), [data-look="navy"] { --a-seed: #b56a00; --a-glow: #ffb347; --a-paper: #eef0f4; --a-ink: #0c1424; --a-night: #0c1424; --a-chalk: #eef0f6; }
+:root:has([data-look="lime"]), [data-look="lime"] { --a-seed: #4a7400; --a-glow: #c8f135; --a-paper: #f3f3ec; --a-ink: #0e0f0c; --a-night: #0e0f0c; --a-chalk: #f2f1e8; }
+
+:root, .a-page {
+  --a-bg: var(--a-paper); --a-surface: var(--a-paper); --a-fg: var(--a-ink);
+  --a-accent: var(--a-seed); --a-accent2: var(--a-ink); --a-on-accent: #ffffff;
+  --a-good: #2f7d57; --a-bad: #b8433a;
+}
+.dark, .dark .a-page {
+  --a-bg: var(--a-night); --a-surface: var(--a-night); --a-fg: var(--a-chalk);
+  --a-accent: var(--a-glow); --a-accent2: var(--a-chalk); --a-on-accent: var(--a-night);
+  --a-good: #86c9a4; --a-bad: #ee9a8f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light), :root:not(.light) .a-page {
+    --a-bg: var(--a-night); --a-surface: var(--a-night); --a-fg: var(--a-chalk);
+    --a-accent: var(--a-glow); --a-accent2: var(--a-chalk); --a-on-accent: var(--a-night);
+    --a-good: #86c9a4; --a-bad: #ee9a8f;
+  }
+}
+
+body:has(.a-page) { background: var(--a-bg); padding: 0; }
+.a-page {
+  --a-muted: color-mix(in srgb, var(--a-fg) 64%, var(--a-bg));
+  --a-faint: color-mix(in srgb, var(--a-fg) 44%, var(--a-bg));
+  --a-line: color-mix(in srgb, var(--a-fg) 16%, transparent);
+  --a-wash: color-mix(in srgb, var(--a-fg) 6%, transparent);
+  --a-soft: color-mix(in srgb, var(--a-accent) 9%, var(--a-bg));
+  --a-soft2: color-mix(in srgb, var(--a-accent2) 10%, var(--a-bg));
+  --a-caps: 600 11.5px/1.4 var(--a-body);
+  container-type: inline-size;
+  box-sizing: border-box; max-width: 940px; margin: 0 auto; padding: clamp(24px, 5vw, 64px) clamp(18px, 4.5vw, 56px);
+  display: flex; flex-direction: column; gap: clamp(30px, 5cqi, 52px);
+  background: var(--a-bg); color: var(--a-fg);
+  font: 400 16px/1.6 var(--a-body); -webkit-font-smoothing: antialiased;
+}
+.a-page.narrow { max-width: 700px; }
+.a-page.wide { max-width: 1120px; }
+.a-page *, .a-page *::before, .a-page *::after { box-sizing: border-box; border-color: var(--a-line); }
+.a-page :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; }
+.a-page :is(h1, h2, h3, h4) { font-family: var(--a-display); font-weight: 600; letter-spacing: -0.035em; line-height: 1.08; text-wrap: balance; }
+.a-page h2 { font-size: clamp(26px, 4.6cqi, 36px); }
+.a-page h3 { font-size: clamp(19px, 3cqi, 23px); letter-spacing: -0.025em; }
+.a-page h4 { font: var(--a-caps); letter-spacing: 0.14em; text-transform: uppercase; }
+.a-page p { text-wrap: pretty; }
+.a-page :is(b, strong) { font-weight: 600; }
+.a-page a { color: inherit; text-decoration: underline; text-decoration-color: var(--a-accent); text-underline-offset: 3px; }
+.a-page code { font: 0.9em ui-monospace, monospace; background: var(--a-wash); padding: 1px 5px; }
+.a-page hr { border: 0; border-top: 1px solid var(--a-fg); margin: 0; width: 100%; }
+.a-page :is(button, input, select, textarea) { font: inherit; color: inherit; }
+.a-page :focus-visible { outline: 1.5px solid var(--a-accent); outline-offset: 2px; }
+.a-page [hidden] { display: none !important; }
+
+.a-head { display: grid; gap: 14px; }
+.a-eyebrow { font: var(--a-caps); letter-spacing: 0.14em; text-transform: uppercase; padding-top: 10px; border-top: 3px solid var(--a-fg); }
+.a-title { font-family: var(--a-display); font-size: clamp(40px, 9.6cqi, 92px); font-weight: 600; line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
+.a-title em, .a-quote em, .a-page :is(h2, h3) em { font-style: normal; color: var(--a-accent); }
+.a-lede { font-size: clamp(17px, 2.6cqi, 22px); line-height: 1.45; max-width: 46ch; }
+.a-section { display: grid; gap: 18px; }
+.a-note, .a-foot { font-size: 13.5px; line-height: 1.55; color: var(--a-muted); }
+.a-foot { padding-top: 12px; border-top: 1px solid var(--a-line); color: var(--a-faint); }
+.a-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; }
+.a-between { justify-content: space-between; }
+.a-stack { display: grid; gap: 8px; }
+.a-grid { display: grid; gap: 30px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 220px)), 1fr)); }
+.a-stats { display: grid; gap: 26px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.a-split { display: grid; gap: 34px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
+.a-split.wide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.a-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container (max-width: 640px) {
+  .a-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .a-split.wide { grid-template-columns: minmax(0, 1fr); }
+  .a-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .a-stats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 400px) { .a-stats:has(> :nth-child(3):last-child) { grid-template-columns: minmax(0, 1fr); } }
+
+.a-card { display: grid; align-content: start; gap: 12px; min-width: 0; padding-top: 14px; border-top: 1px solid var(--a-fg); }
+.a-card.accent { border-top: 3px solid var(--a-accent); }
+.a-card.accent .a-value { color: var(--a-accent); }
+.a-card:is(.soft, .soft2) { padding: clamp(18px, 3cqi, 26px); border: 0; background: var(--a-soft); }
+.a-card.soft2 { background: var(--a-soft2); }
+.a-card.flat { padding-top: 0; border: 0; }
+.a-stats > .a-card { gap: 4px; }
+.a-hero { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--a-fg); }
+.a-hero .a-value { margin-top: 0.06em; font-size: clamp(84px, 23cqi, 210px); line-height: 0.9; font-weight: 700; letter-spacing: -0.06em; color: var(--a-accent); }
+.a-label { font-size: 13px; color: var(--a-muted); }
+.a-value { font-family: var(--a-display); font-size: clamp(32px, 6.4cqi, 54px); font-weight: 600; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: lining-nums; }
+.a-value small { font-size: 0.42em; font-weight: 500; color: var(--a-muted); letter-spacing: 0; margin-left: 2px; }
+.a-delta { font-size: 13px; color: var(--a-muted); font-variant-numeric: tabular-nums; }
+.a-delta.up, .a-delta.down.good, .a-chip.good { color: var(--a-good); }
+.a-delta.down, .a-delta.up.bad, .a-chip.bad { color: var(--a-bad); }
+.a-delta.up::before { content: "↑ "; } .a-delta.down::before { content: "↓ "; }
+.a-chip { display: inline-flex; align-items: center; width: fit-content; padding: 3px 8px; border: 1px solid var(--a-line); font: var(--a-caps); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--a-muted); white-space: nowrap; }
+.a-chip:is(.accent, .solid) { color: var(--a-accent); border-color: var(--a-accent); }
+.a-icon { font-size: 20px; line-height: 1; color: var(--a-muted); }
+.a-icon svg { width: 20px; height: 20px; }
+.a-callout { display: grid; gap: 8px; padding-top: 14px; border-top: 3px solid var(--a-accent); font-family: var(--a-display); font-size: clamp(20px, 3.4cqi, 27px); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; }
+.a-callout > :is(b, strong, h3, h4):first-child { font: var(--a-caps); letter-spacing: 0.14em; text-transform: uppercase; }
+.a-quote { font-family: var(--a-display); font-size: clamp(26px, 5cqi, 42px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
+.a-list { display: grid; list-style: none; }
+.a-list > li { padding: 12px 0; border-top: 1px solid var(--a-line); }
+.a-list > li:first-child { border-top-color: var(--a-fg); }
+.a-kv { display: grid; grid-template-columns: auto 1fr; gap: 0 24px; }
+.a-kv > :is(dl, div) { display: contents; }
+.a-kv :is(dt, dd) { padding: 11px 0; border-top: 1px solid var(--a-line); }
+.a-kv dt { color: var(--a-muted); } .a-kv dd { text-align: right; font-variant-numeric: tabular-nums; }
+
+.a-scroll { overflow-x: auto; }
+.a-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.a-table th { padding: 0 16px 10px 0; text-align: left; font: var(--a-caps); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--a-muted); border-bottom: 1px solid var(--a-fg); white-space: nowrap; }
+.a-table td { padding: 13px 16px 13px 0; border-bottom: 1px solid var(--a-line); vertical-align: top; }
+.a-table :is(th, td):last-child { padding-right: 0; }
+.a-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.a-table tr.best td { font-weight: 600; } .a-table tr.best td:first-child { color: var(--a-accent); }
+
+.a-bars { display: grid; gap: 14px; }
+.a-bar { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; font-size: 14.5px; }
+.a-bar > b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.a-bar.dim { color: var(--a-muted); } .a-bar.dim > b { font-weight: 400; }
+.a-bar > i { grid-column: 1 / -1; height: 5px; border-bottom: 1px dotted var(--a-faint); }
+.a-bar > i::after { content: ""; display: block; height: 5px; width: calc(var(--v, 0) * 1%); background: var(--a-accent); }
+.a-bar.dim > i::after { background: var(--a-fg); } .a-bar.b2 > i::after { background: var(--a-accent2); }
+.a-cols { display: flex; align-items: flex-end; justify-content: space-between; gap: clamp(4px, 1.2cqi, 12px); height: var(--h, 200px); padding: 22px 0 26px; }
+.a-cols > div { position: relative; flex: 1; min-width: 0; max-width: 72px; height: calc(var(--v, 0) * 1%); min-height: 2px; background: color-mix(in srgb, var(--a-fg) 22%, transparent); }
+.a-cols > div.hot { background: var(--a-accent); }
+.a-cols > div > b { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); font-size: 12px; font-weight: 400; color: var(--a-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.a-cols > div.hot > b { color: var(--a-accent); font-weight: 600; }
+.a-cols > div > span { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); font-size: 12px; color: var(--a-faint); white-space: nowrap; }
+.a-donut { position: relative; display: grid; place-items: center; width: var(--size, 132px); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--a-accent) calc(var(--v, 0) * 1%), var(--a-line) 0); }
+.a-donut::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: var(--a-bg); }
+.a-card.soft .a-donut::before { background: var(--a-soft); } .a-card.soft2 .a-donut::before { background: var(--a-soft2); }
+.a-donut > * { position: relative; font-family: var(--a-display); font-size: 28px; font-weight: 600; letter-spacing: -0.04em; }
+.a-chart { display: block; width: 100%; height: var(--h, 190px); overflow: visible; }
+.a-axis { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--a-faint); font-variant-numeric: tabular-nums; }
+.a-chart .grid { stroke: var(--a-line); stroke-width: 1; stroke-dasharray: 1 4; vector-effect: non-scaling-stroke; }
+.a-chart .line { fill: none; stroke: var(--a-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.a-chart .line.b2 { stroke: var(--a-fg); } .a-chart .line.dim { stroke: var(--a-faint); stroke-dasharray: 3 5; }
+.a-chart .area { fill: var(--a-accent); opacity: 0.1; stroke: none; }
+.a-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--a-muted); }
+.a-legend > * { display: inline-flex; align-items: center; gap: 8px; }
+.a-legend > *::before { content: ""; width: 14px; height: 2px; background: var(--c, var(--a-accent)); }
+
+.a-timeline { display: grid; list-style: none; }
+.a-timeline > li { display: grid; grid-template-columns: minmax(64px, 18%) 1fr; gap: 2px 20px; padding: 14px 0; border-top: 1px solid var(--a-line); }
+.a-timeline > li:first-child { border-top-color: var(--a-fg); }
+.a-timeline > li > * { grid-column: 2; }
+.a-timeline > li > .a-time { grid-column: 1; grid-row: 1 / span 3; }
+.a-timeline > li > b { font: 600 clamp(17px, 2.6cqi, 20px)/1.25 var(--a-display); letter-spacing: -0.02em; }
+.a-time { font: var(--a-caps); letter-spacing: 0.1em; text-transform: uppercase; color: var(--a-accent); padding-top: 5px; }
+
+.a-seg { display: inline-flex; gap: 20px; max-width: 100%; overflow-x: auto; }
+.a-seg > button { padding: 4px 0 6px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--a-faint); font: var(--a-caps); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.a-seg > button[aria-pressed="true"] { color: var(--a-fg); border-bottom-color: var(--a-accent); }
+.a-page .a-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border: 1px solid var(--a-fg); border-radius: var(--a-radius); background: var(--a-fg); color: var(--a-bg); font: var(--a-caps); letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.a-page .a-btn.ghost { background: transparent; color: var(--a-fg); }
+.a-input { width: 100%; padding: 9px 0; border: 0; border-bottom: 1px solid var(--a-fg); border-radius: 0; background: transparent; }
+.a-page input[type="range"] { accent-color: var(--a-accent); width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .a-page > * { animation: a-rise 0.7s ease both; }
+  .a-bar > i::after, .a-cols > div { transition: width 0.5s ease, height 0.5s ease; }
+  @keyframes a-rise { from { opacity: 0; } }
+}
+</style>
+<main class="a-page" data-look="forest" style="gap:clamp(12px,2.2cqi,22px)">
+  <header class="a-head" style="gap:5px">
+    <div class="a-eyebrow">Fazenda Paraná · concha de 1,8 m³ · parâmetro na literatura</div>
+    <h1 class="a-title" style="font-size:clamp(28px,6cqi,52px)">Calculadora de <em>leira</em></h1>
+  </header>
+
+  <section class="a-row a-between" style="gap:10px 18px">
+    <div class="a-row" style="gap:8px 22px">
+      <div><span class="a-label">Conchas</span><div class="a-value" id="hConchas" style="font-size:clamp(24px,4.4cqi,36px)">0</div></div>
+      <div><span class="a-label">Massa</span><div class="a-value" id="hMassa" style="font-size:clamp(24px,4.4cqi,36px)">0<small>kg</small></div></div>
+      <div><span class="a-label">Volume</span><div class="a-value" id="hVol" style="font-size:clamp(24px,4.4cqi,36px)">0<small>m³</small></div></div>
+    </div>
+    <div class="a-seg" role="group" aria-label="Receitas de referência">
+      <button type="button" data-preset="p01" aria-pressed="false">Receita 01</button>
+      <button type="button" data-preset="p02" aria-pressed="false">Receita 02</button>
+      <button type="button" data-preset="limpar" aria-pressed="false">Limpar</button>
+    </div>
+  </section>
+
+  <section class="guia">
+    <div class="passos" id="passos"></div>
+    <div class="aviso" id="aviso"></div>
+  </section>
+
+  <div class="a-split wide" style="gap:18px 24px">
+    <section>
+      <div class="a-seg" id="fams" role="group" aria-label="Famílias de insumo"></div>
+      <div id="insumos" class="lista"></div>
+      <p class="a-note" style="margin-top:8px">Clique no insumo para somar uma conchada. O sinal de menos devolve. Item bloqueado é o que fura a literatura.</p>
+    </section>
+
+    <section>
+      <span class="a-label">A leira</span>
+      <div class="leira" id="leira" aria-label="Composição da leira"></div>
+      <div class="a-stats" style="gap:8px 12px;margin-top:10px">
+        <div class="a-card flat"><span class="a-label">Fibra</span><div class="a-value" id="sFibra" style="font-size:clamp(19px,3.2cqi,24px)">—</div></div>
+        <div class="a-card flat"><span class="a-label">C/N</span><div class="a-value" id="sCN" style="font-size:clamp(19px,3.2cqi,24px)">—</div></div>
+        <div class="a-card flat"><span class="a-label">Umidade</span><div class="a-value" id="sUmid" style="font-size:clamp(19px,3.2cqi,24px)">—</div></div>
+        <div class="a-card flat"><span class="a-label">Corretivo</span><div class="a-value" id="sCorr" style="font-size:clamp(19px,3.2cqi,24px)">—</div></div>
+      </div>
+      <div id="legenda" class="legenda"></div>
+    </section>
+  </div>
+
+  <section class="rend">
+    <div class="a-row a-between" style="gap:8px 18px">
+      <span class="a-label">O que esta leira devolve em 120 dias</span>
+      <span class="a-note" id="rendNota">literatura: 58% de perda de massa e 56% de volume</span>
+    </div>
+    <div class="a-stats" style="gap:8px 14px;margin-top:6px">
+      <div class="a-card flat"><span class="a-label">Composto pronto</span><div class="a-value" id="rMassa" style="font-size:clamp(20px,3.4cqi,26px)">—</div></div>
+      <div class="a-card flat"><span class="a-label">Volume final</span><div class="a-value" id="rVol" style="font-size:clamp(20px,3.4cqi,26px)">—</div></div>
+      <div class="a-card flat"><span class="a-label">Caminhões de insumo</span><div class="a-value" id="rCamIn" style="font-size:clamp(20px,3.4cqi,26px)">—</div></div>
+      <div class="a-card flat"><span class="a-label">Caminhões de composto</span><div class="a-value" id="rCamOut" style="font-size:clamp(20px,3.4cqi,26px)">—</div></div>
+    </div>
+    <svg class="a-chart" id="curva" viewBox="0 0 600 100" preserveAspectRatio="none" style="--h:82px;margin-top:4px" role="img" aria-label="Curva de perda de massa ao longo de 120 dias">
+      <line class="grid" x1="0" y1="26" x2="600" y2="26"/>
+      <line class="grid" x1="0" y1="62" x2="600" y2="62"/>
+      <path class="area" id="curvaArea" d="" style="opacity:0.12"></path>
+      <path class="line" id="curvaPath" d="" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease"></path>
+    </svg>
+    <div class="a-axis"><span>montagem</span><span>30 d</span><span>60 d</span><span>90 d</span><span>120 d</span></div>
+  </section>
+
+    <div class="a-callout" id="parecer" style="font-size:clamp(14px,2cqi,17px);gap:3px">
+    <b>Parecer</b>
+    <p>Monte a receita para receber o parecer da leira.</p>
+  </div>
+
+  <footer class="a-foot">Faixas de Embrapa, ESALQ/USP, UNESP e IN 25/2009: fibra 30 a 50% da massa orgânica, corretivo até 15% do peso, C/N 25 a 35, umidade 50 a 65%. Rendimento pela média de 58% de perda de massa e 56% de volume em 120 dias. Densidades da base CompostWise; itens com est. são estimativas a calibrar no campo.</footer>
+</main>
+
+<style>
+  .guia { display: grid; gap: 4px; }
+  .passos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .passo { border-top: 2px solid var(--a-line); padding-top: 5px; font-size: 11px; line-height: 1.35; color: var(--a-muted); }
+  .passo b { display: block; font: 600 9.5px/1.4 var(--a-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--a-faint); margin-bottom: 1px; }
+  .passo.ok { border-top-color: var(--a-good); }
+  .passo.ok b { color: var(--a-good); }
+  .passo.alerta { border-top-color: var(--a-bad); }
+  .passo.alerta b { color: var(--a-bad); }
+  .passo.atual { border-top-color: var(--a-accent); color: var(--a-fg); }
+  .passo.atual b { color: var(--a-accent); }
+  .aviso { font-size: 12px; line-height: 1.4; color: var(--a-bad); min-height: 15px; }
+  .aviso.ok { color: var(--a-good); }
+
+  .lista { display: grid; gap: 2px; }
+  .lista .ins { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; border-top: 1px solid var(--a-line); }
+  .lista .ins:first-child { border-top-color: var(--a-fg); }
+  .lista .add { display: grid; gap: 1px; padding: 8px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .lista .add b { font: 600 14px/1.25 var(--a-display); letter-spacing: -0.01em; }
+  .lista .add span { font-size: 11px; color: var(--a-faint); }
+  .lista .add:hover b { color: var(--a-accent); }
+  .lista .q { font-size: 12px; color: var(--a-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lista .del { width: 24px; height: 24px; border: 1px solid var(--a-line); background: none; border-radius: 50%; cursor: pointer; line-height: 1; color: var(--a-muted); }
+  .lista .del:disabled { opacity: 0.3; cursor: default; }
+  .lista .ins.ativo { animation: pulso 0.45s ease; }
+  .lista .ins.bateu { animation: bate 0.42s ease; }
+  .lista .ins.bloq .add b { color: var(--a-faint); }
+  .lista .ins.bloq .add b::after { content: ' · limite'; font-weight: 400; font-size: 10px; color: var(--a-bad); }
+  @keyframes pulso { 0% { background: transparent; } 35% { background: var(--a-soft); } 100% { background: transparent; } }
+  @keyframes bate { 0% { background: transparent; } 30% { background: color-mix(in srgb, var(--a-bad) 14%, transparent); } 100% { background: transparent; } }
+
+  .leira { position: relative; height: 92px; margin-top: 6px; display: flex; overflow: hidden;
+    clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); background: var(--a-wash); }
+  .leira .seg { position: relative; height: 100%; width: 0; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; }
+  .leira .seg::after { content: attr(data-p); position: absolute; left: 50%; top: 7px; transform: translateX(-50%);
+    font: 600 10.5px/1 var(--a-body); color: var(--a-bg); opacity: 0; animation: sobe 0.5s ease 0.25s forwards; }
+  @keyframes sobe { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 0.95; transform: translate(-50%, 0); } }
+  .leira .vazio { position: absolute; inset: 0; display: grid; place-items: center; font: 12.5px/1 var(--a-body); color: var(--a-faint); }
+  .leira .brilho { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.18), transparent 55%); pointer-events: none; }
+
+  .legenda { display: grid; gap: 2px; margin-top: 8px; }
+  .legenda div { display: grid; grid-template-columns: 8px 1fr auto auto; gap: 8px; align-items: center; font-size: 12px; }
+  .legenda i { width: 8px; height: 8px; display: block; }
+  .legenda b { font-weight: 500; }
+  .legenda span { color: var(--a-muted); font-variant-numeric: tabular-nums; }
+
+  .rend { display: grid; gap: 2px; }
+  
+  
+  
+  
+  
+  
+  
+
+  .voo { position: fixed; width: 9px; height: 9px; border-radius: 50%; pointer-events: none; z-index: 9; }
+  @media (max-width: 640px) { .passos { grid-template-columns: repeat(2, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .leira .seg, #curvaPath { transition: none; } .voo { display: none; } }
+</style>
+
+<script>
+(function () {
+  var FAM = ['Resíduo orgânico', 'Material fibroso', 'Corretivo mineral', 'Inoculante sólido', 'Inoculante líquido'];
+  var MAT = [
+    {id:'esterco', f:FAM[0], n:'Esterco bovino', d:1148, cn:22, u:80},
+    {id:'lodo', f:FAM[0], n:'Lodo de frigorífico', d:789, cn:15, u:85},
+    {id:'cocho', f:FAM[0], n:'Resíduo de cocho', d:228, cn:25, u:70},
+    {id:'silagem', f:FAM[0], n:'Resíduo de silagem', d:200, cn:40, u:65},
+    {id:'cama', f:FAM[0], n:'Cama de frango', d:450, cn:15, u:30, est:1},
+    {id:'aves', f:FAM[0], n:'Esterco de aves', d:650, cn:12, u:60, est:1},
+    {id:'capim', f:FAM[1], n:'Capiaçu picado', d:213, cn:45, u:68},
+    {id:'palha', f:FAM[1], n:'Palha de milho', d:120, cn:70, u:15, est:1},
+    {id:'bagaco', f:FAM[1], n:'Bagaço de cana', d:130, cn:90, u:50, est:1},
+    {id:'cafe', f:FAM[1], n:'Casca de café', d:350, cn:28, u:55, est:1},
+    {id:'serragem', f:FAM[1], n:'Serragem', d:220, cn:300, u:20, est:1},
+    {id:'arroz', f:FAM[1], n:'Casca de arroz', d:110, cn:70, u:10, est:1},
+    {id:'procha', f:FAM[2], n:'Pó de rocha', d:1397, cn:null, u:2},
+    {id:'calcario', f:FAM[2], n:'Calcário', d:1250, cn:null, u:1, est:1},
+    {id:'gesso', f:FAM[2], n:'Gesso agrícola', d:1100, cn:null, u:5, est:1},
+    {id:'cinza', f:FAM[2], n:'Cinza vegetal', d:850, cn:null, u:5, est:1},
+    {id:'primaz', f:FAM[3], n:'Primaz', d:1182, cn:null, u:5, step:0.1},
+    {id:'em1', f:FAM[4], n:'EM-1 F02', d:null, cn:null, u:100, liq:1, step:5}
+  ];
+  var P01 = {esterco:1.5, lodo:1.5, procha:0.8, cocho:1, capim:14, primaz:0.0141, em1:10};
+  var P02 = {lodo:3, procha:0.7, cocho:1, capim:12, primaz:0.0141, em1:110.47};
+  var LIM = {orgMax:65, orgIdeal:60, fibMin:30, fibMax:50, fibIdeal:40, corrMax:15, inocMax:0.5, liqMax:2, baseOrg:3};
+  var rec = {}, famAtual = FAM[0];
+
+  function br(n, d) { return n.toLocaleString('pt-BR', {minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d}); }
+  function kgOf(m, q) { return m.liq ? q : q * 1.8 * m.d; }
+  function passoDe(m) { return m.step || (m.liq ? 5 : 0.5); }
+  function mat(id) { for (var i = 0; i < MAT.length; i++) if (MAT[i].id === id) return MAT[i]; return null; }
+  function corDe(m) {
+    if (m.f === FAM[0]) return 'var(--a-accent)';
+    if (m.f === FAM[1]) return 'color-mix(in srgb, var(--a-accent2) 62%, transparent)';
+    if (m.f === FAM[2]) return 'color-mix(in srgb, var(--a-fg) 26%, transparent)';
+    return 'color-mix(in srgb, var(--a-fg) 52%, transparent)';
+  }
+
+  function calc(src) {
+    var r = src || rec;
+    var rows = [], tot = 0, vol = 0, conchas = 0, cBase = 0, cDen = 0, uBase = 0;
+    var orgK = 0, fibK = 0, orgC = 0, fibC = 0, inocK = 0, liqL = 0;
+    var fam = {}; FAM.forEach(function (f) { fam[f] = 0; });
+    MAT.forEach(function (m) {
+      var q = r[m.id] || 0; if (q <= 0) return;
+      var k = kgOf(m, q), v = m.liq ? q / 1000 : q * 1.8;
+      rows.push({m:m, q:q, k:k, v:v});
+      tot += k; vol += v; fam[m.f] += k;
+      if (!m.liq) conchas += q;
+      if (m.cn) { cBase += k; cDen += k / m.cn; }
+      uBase += k * m.u;
+      if (m.f === FAM[0]) { orgK += k; if (!m.liq) orgC += q; }
+      if (m.f === FAM[1]) { fibK += k; if (!m.liq) fibC += q; }
+      if (m.f === FAM[3]) inocK += k;
+      if (m.liq) liqL += q;
+    });
+    var massa = orgK + fibK;
+    return {
+      rows: rows, tot: tot, vol: vol, conchas: conchas, fam: fam,
+      cn: cDen > 0 ? cBase / cDen : null,
+      umid: tot > 0 ? uBase / tot : 0,
+      pfib: massa > 0 ? fibK / massa * 100 : 0,
+      porg: massa > 0 ? orgK / massa * 100 : 0,
+      pcorr: tot > 0 ? fam[FAM[2]] / tot * 100 : 0,
+      pinoc: tot > 0 ? inocK / tot * 100 : 0,
+      pliq: tot > 0 ? liqL / (tot / 1000) : 0,
+      orgK: orgK, fibK: fibK, orgC: orgC, fibC: fibC
+    };
+  }
+
+  function conchasDeFibra(kg) { return kg / (1.8 * 213); }
+
+  function simulacao(id) {
+    var s = {}; for (var k in rec) s[k] = rec[k];
+    var m = mat(id); if (!m) return null;
+    s[id] = (s[id] || 0) + passoDe(m);
+    return {m:m, r:calc(s)};
+  }
+
+  function barra(id) {
+    var s = simulacao(id); if (!s) return {ok:true};
+    var m = s.m, r = s.r;
+    if (m.f === FAM[0]) {
+      if (r.fibC === 0) {
+        if (r.orgC > LIM.baseOrg) {
+          return {ok:false, msg:'Base montada. Agora entra a fibra: a literatura pede 40%. Adicione ' + br(Math.max(1, Math.ceil(conchasDeFibra(r.orgK * 0.6667))), 0) + ' conchadas de capiaçu antes de somar mais resíduo úmido.'};
+        }
+        return {ok:true};
+      }
+      if (r.porg > LIM.orgMax) {
+        var falta = r.orgK * (LIM.orgIdeal / (100 - LIM.orgIdeal)) - r.fibK;
+        return {ok:false, msg:'Barrado: o resíduo úmido iria a ' + br(r.porg, 0) + '% da massa, acima do teto de ' + LIM.orgMax + '%. Faltam ' + br(Math.max(1, Math.ceil(conchasDeFibra(falta))), 0) + ' conchadas de capiaçu para voltar ao 60/40.'};
+      }
+    }
+    if (m.f === FAM[1] && r.pfib > LIM.fibMax) {
+      return {ok:false, msg:'Barrado: a fibra iria a ' + br(r.pfib, 0) + '% da massa, acima de ' + LIM.fibMax + '%. A literatura trabalha com 40%. Reponha resíduo úmido antes de somar fibra.'};
+    }
+    if (m.f === FAM[2] && r.pcorr > LIM.corrMax) {
+      return {ok:false, msg:'Barrado: corretivo iria a ' + br(r.pcorr, 0) + '% do peso, acima dos ' + LIM.corrMax + '% da literatura. Ele não alimenta o micróbio, só dilui.'};
+    }
+    if (m.f === FAM[3] && r.pinoc > LIM.inocMax) {
+      return {ok:false, msg:'Barrado: inoculante sólido acima de ' + LIM.inocMax + '% do peso. É tempero, entra em décimos de conchada.'};
+    }
+    if (m.f === FAM[4] && r.pliq > LIM.liqMax) {
+      return {ok:false, msg:'Barrado: ' + br(r.pliq, 1) + ' litros por tonelada, acima do teto de ' + LIM.liqMax + ' L/t da literatura.'};
+    }
+    return {ok:true};
+  }
+
+  function guia(r) {
+    var p = [];
+    if (!r.rows.length) {
+      return {passos:[
+        {t:'Passo 1', d:'Comece pelo resíduo úmido: esterco, lodo ou cocho', s:'atual'},
+        {t:'Passo 2', d:'Depois a fibra, até 40% da massa', s:''},
+        {t:'Passo 3', d:'Corretivo mineral, de 5 a 15%', s:''},
+        {t:'Passo 4', d:'Inoculante sólido e líquido', s:''}
+      ], msg:'', tipo:''};
+    }
+    var p1 = r.porg, p2 = r.pfib;
+    p.push({t:'Passo 1', d:'Úmido ' + br(p1, 0) + '% da massa', s: (p1 >= 55 && p1 <= LIM.orgMax) ? 'ok' : (p1 > LIM.orgMax ? 'alerta' : 'atual')});
+    p.push({t:'Passo 2', d:'Fibra ' + br(p2, 0) + '% da massa', s: (p2 >= 35 && p2 <= 45) ? 'ok' : (p2 > LIM.fibMax || p2 < 20 ? 'alerta' : 'atual')});
+    p.push({t:'Passo 3', d:'Corretivo ' + br(r.pcorr, 0) + '% do peso', s: r.pcorr === 0 ? '' : (r.pcorr <= LIM.corrMax ? 'ok' : 'alerta')});
+    p.push({t:'Passo 4', d:'Tempero ' + (r.pliq ? br(r.pliq, 1) + ' L/t' : 'pendente'), s: r.pliq > 0 ? 'ok' : ''});
+    var msg = '', tipo = '';
+    if (r.fibC === 0) { msg = 'Adicione fibra: sem ela a leira compacta e vira anaeróbia.'; tipo = 'alerta'; }
+    else if (p2 < 35) { msg = 'Falta fibra: suba ' + br(Math.max(1, Math.ceil(conchasDeFibra(r.orgK * 0.6667 - r.fibK))), 0) + ' conchadas de capiaçu para chegar a 40%.'; tipo = 'alerta'; }
+    else if (p2 > 45) { msg = 'Fibra acima do ideal: o processo demora mais. Reponha resíduo úmido.'; tipo = 'alerta'; }
+    else if (!r.cn) { msg = 'Acrescente material com carbono para calcular o C/N.'; tipo = ''; }
+    else if (r.cn < 25) { msg = 'C/N baixo: vai perder nitrogênio. Suba um pouco a fibra.'; tipo = 'alerta'; }
+    else if (r.cn > 35) { msg = 'C/N alto: degradação lenta. Suba o resíduo úmido.'; tipo = 'alerta'; }
+    else if (r.umid > 65) { msg = 'Umidade alta: reforce a fibra seca antes de fechar a leira.'; tipo = 'alerta'; }
+    else if (r.umid < 50) { msg = 'Umidade baixa: molhe na montagem até a mão sair úmida.'; tipo = 'alerta'; }
+    else { msg = 'Receita dentro da literatura: pode fechar a leira com 1,5 m de altura.'; tipo = 'ok'; }
+    return {passos:p, msg:msg, tipo:tipo};
+  }
+
+  function renderFams() {
+    document.getElementById('fams').innerHTML = FAM.map(function (f) {
+      var curto = f.replace('Material fibroso', 'Fibroso').replace('Resíduo orgânico', 'Orgânico').replace('Corretivo mineral', 'Corretivo').replace('Inoculante sólido', 'Inoc. sólido').replace('Inoculante líquido', 'Inoc. líquido');
+      return '<button type="button" data-fam="' + f + '" aria-pressed="' + (f === famAtual) + '">' + curto + '</button>';
+    }).join('');
+  }
+
+  function renderInsumos() {
+    document.getElementById('insumos').innerHTML = MAT.filter(function (m) { return m.f === famAtual; }).map(function (m) {
+      var q = rec[m.id] || 0;
+      var qtxt = q ? (m.liq ? br(q, q % 1 ? 2 : 0) + ' L' : br(q, q % 1 ? 2 : 0) + ' cx') : '—';
+      var sub = m.liq ? 'litro' : 'dens. ' + m.d + ' kg/m³';
+      if (m.est) sub += ' · est.';
+      var bloqueado = q > 0 && !barra(m.id).ok;
+      return '<div class="ins' + (bloqueado ? ' bloq' : '') + '" data-row="' + m.id + '">' +
+        '<button type="button" class="add" data-add="' + m.id + '"><b>' + m.n + '</b><span>' + sub + '</span></button>' +
+        '<span class="q">' + qtxt + '</span>' +
+        '<button type="button" class="del" data-del="' + m.id + '" aria-label="remover ' + m.n + '"' + (q ? '' : ' disabled') + '>−</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function render() {
+    var r = calc();
+    document.getElementById('hConchas').innerHTML = br(r.conchas, r.conchas % 1 ? 2 : 0);
+    document.getElementById('hMassa').innerHTML = br(r.tot, 0) + '<small>kg</small>';
+    document.getElementById('hVol').innerHTML = br(r.vol, 1) + '<small>m³</small>';
+
+    var leira = document.getElementById('leira');
+    if (!r.rows.length) {
+      leira.innerHTML = '<div class="vazio">clique em um insumo</div>';
+    } else {
+      var ord = r.rows.slice().sort(function (a, b) { return b.k - a.k; });
+      leira.innerHTML = ord.map(function (x) {
+        var p = r.tot > 0 ? x.k / r.tot * 100 : 0;
+        return '<div class="seg" data-p="' + br(p, 0) + '%" style="background:' + corDe(x.m) + '"></div>';
+      }).join('') + '<div class="brilho"></div>';
+      var segs = leira.querySelectorAll('.seg');
+      ord.forEach(function (x, i) {
+        if (!segs[i]) return;
+        segs[i].style.width = (r.tot > 0 ? x.k / r.tot * 100 : 0) + '%';
+      });
+    }
+
+    document.getElementById('legenda').innerHTML = r.rows.slice().sort(function (a, b) { return b.k - a.k; }).map(function (x) {
+      var p = r.tot > 0 ? x.k / r.tot * 100 : 0;
+      return '<div><i style="background:' + corDe(x.m) + '"></i><b>' + x.m.n + '</b><span>' + (x.m.liq ? br(x.q, 0) + ' L' : br(x.q, x.q % 1 ? 2 : 0) + ' cx') + '</span><span>' + br(p, 0) + '%</span></div>';
+    }).join('');
+
+    function stat(id, val, ok) {
+      var el = document.getElementById(id);
+      el.innerHTML = val;
+      el.style.color = ok === null ? '' : (ok ? 'var(--a-good)' : 'var(--a-bad)');
+    }
+    stat('sFibra', r.rows.length ? br(r.pfib, 0) + '<small>%</small>' : '—', r.rows.length ? (r.pfib >= LIM.fibMin && r.pfib <= LIM.fibMax) : null);
+    stat('sCN', r.cn ? br(r.cn, 0) + '<small>:1</small>' : '—', r.cn ? (r.cn >= 25 && r.cn <= 35) : null);
+    stat('sUmid', r.rows.length ? br(r.umid, 0) + '<small>%</small>' : '—', r.rows.length ? (r.umid >= 50 && r.umid <= 65) : null);
+    stat('sCorr', r.rows.length ? br(r.pcorr, 0) + '<small>%</small>' : '—', r.rows.length ? (r.pcorr <= LIM.corrMax) : null);
+
+    var g = guia(r);
+    document.getElementById('passos').innerHTML = g.passos.map(function (p) {
+      return '<div class="passo ' + p.s + '"><b>' + p.t + '</b>' + p.d + '</div>';
+    }).join('');
+    var av = document.getElementById('aviso');
+    if (av.textContent.indexOf('Barrado') !== 0) {
+      av.textContent = g.msg;
+      av.className = 'aviso ' + (g.tipo === 'ok' ? 'ok' : '');
+    }
+
+    var mf = r.tot * 0.42, vf = r.vol * 0.44;
+    document.getElementById('rMassa').innerHTML = r.tot ? br(mf / 1000, 1) + '<small>t</small>' : '—';
+    document.getElementById('rVol').innerHTML = r.vol ? br(vf, 1) + '<small>m³</small>' : '—';
+    document.getElementById('rCamIn').innerHTML = r.tot ? br(r.tot / 13040, 1) + '<small>viagens</small>' : '—';
+    document.getElementById('rCamOut').innerHTML = r.tot ? br(mf / 13040, 1) + '<small>viagens</small>' : '—';
+    desenharCurva(r);
+
+    var box = document.getElementById('parecer');
+    if (!r.rows.length) {
+      box.innerHTML = '<b>Parecer</b><p>Monte a receita para receber o parecer da leira.</p>';
+    } else {
+      var f = [];
+      f.push(r.pfib < LIM.fibMin ? 'Falta fibra: ' + br(r.pfib, 0) + '% da massa, o ideal é 40%.' : (r.pfib > LIM.fibMax ? 'Fibra alta: ' + br(r.pfib, 0) + '% da massa, acima de ' + LIM.fibMax + '%.' : 'Fibra em ' + br(r.pfib, 0) + '%, dentro da faixa.'));
+      if (r.cn) f.push(r.cn < 25 ? 'C/N de ' + br(r.cn, 0) + ':1, abaixo do ideal de 25 a 35: perde nitrogênio.' : (r.cn > 35 ? 'C/N de ' + br(r.cn, 0) + ':1, acima do ideal: degradação lenta.' : 'C/N de ' + br(r.cn, 0) + ':1, na faixa ideal.'));
+      f.push(r.umid < 50 ? 'Umidade em ' + br(r.umid, 0) + '%, abaixo: molhe na montagem.' : (r.umid > 65 ? 'Umidade em ' + br(r.umid, 0) + '%, acima: risco de anaerobiose.' : 'Umidade em ' + br(r.umid, 0) + '%, no ponto de trabalho.'));
+      if (r.pcorr > 0) f.push('Corretivo em ' + br(r.pcorr, 1) + '% do peso' + (r.pcorr > LIM.corrMax ? ', acima do teto de 15%.' : ', dentro do limite.'));
+      f.push('São ' + br(r.conchas, 1) + ' conchadas, ' + br(r.tot, 0) + ' kg, que devem virar ' + br(mf / 1000, 1) + ' t de composto em 120 dias.');
+      f.push('Monte com 1,5 m de altura, confira a umidade na mão e vire 2 a 3 vezes por semana.');
+      box.innerHTML = '<b>Parecer</b><p>' + f.join(' ') + '</p>';
+    }
+  }
+
+  function desenharCurva(r) {
+    var path = document.getElementById('curvaPath');
+    var area = document.getElementById('curvaArea');
+    if (!path) return;
+    var N = 24, pts = [];
+    for (var i = 0; i <= N; i++) {
+      var t = i / N;
+      var rem = 1 - 0.58 * Math.pow(t, 0.85);
+      var x = t * 600, y = 92 - rem * 80;
+      pts.push([x, y]);
+    }
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    path.setAttribute('d', d);
+    if (area) area.setAttribute('d', d + ' L600,100 L0,100 Z');
+    path.style.strokeDashoffset = '1';
+    requestAnimationFrame(function () { path.style.strokeDashoffset = '0'; });
+  }
+
+  function voar(id, origem) {
+    var m = mat(id);
+    if (!m || !origem || !origem.getBoundingClientRect) return;
+    var alvo = document.getElementById('leira').getBoundingClientRect();
+    var o = origem.getBoundingClientRect();
+    var d = document.createElement('span');
+    d.className = 'voo';
+    d.style.background = corDe(m);
+    d.style.left = (o.left + 8) + 'px';
+    d.style.top = (o.top + o.height / 2) + 'px';
+    document.body.appendChild(d);
+    if (!d.animate) { d.remove(); return; }
+    d.animate([
+      {transform:'translate(0,0) scale(1)', opacity:1},
+      {transform:'translate(' + (alvo.left + alvo.width / 2 - o.left - 8) + 'px,' + (alvo.top + alvo.height / 2 - o.top - o.height / 2) + 'px) scale(0.4)', opacity:0.2}
+    ], {duration:460, easing:'cubic-bezier(0.22,1,0.36,1)'}).onfinish = function () { d.remove(); };
+  }
+
+  function add(id, origem) {
+    var m = mat(id); if (!m) return;
+    var b = barra(id);
+    var av = document.getElementById('aviso');
+    if (!b.ok) {
+      av.textContent = b.msg; av.className = 'aviso';
+      var row = document.querySelector('[data-row="' + id + '"]');
+      if (row) { row.classList.add('bateu'); setTimeout(function () { row.classList.remove('bateu'); }, 420); }
+      return;
+    }
+    rec[id] = Math.round(((rec[id] || 0) + passoDe(m)) * 10000) / 10000;
+    voar(id, origem);
+    renderInsumos(); render();
+    var r2 = document.querySelector('[data-row="' + id + '"]');
+    if (r2) { r2.classList.add('ativo'); setTimeout(function () { r2.classList.remove('ativo'); }, 460); }
+  }
+
+  function del(id) {
+    var m = mat(id); if (!m) return;
+    rec[id] = Math.round(((rec[id] || 0) - passoDe(m)) * 10000) / 10000;
+    if (rec[id] <= 0) delete rec[id];
+    document.getElementById('aviso').textContent = '';
+    renderInsumos(); render();
+  }
+
+  function preset(p) {
+    rec = p === 'p01' ? Object.assign({}, P01) : p === 'p02' ? Object.assign({}, P02) : {};
+    Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-preset') === p ? 'true' : 'false');
+    });
+    document.getElementById('aviso').textContent = '';
+    renderInsumos(); render();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-add],[data-del],[data-fam],[data-preset]') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-add')) add(t.getAttribute('data-add'), t);
+    else if (t.hasAttribute('data-del')) del(t.getAttribute('data-del'));
+    else if (t.hasAttribute('data-fam')) { famAtual = t.getAttribute('data-fam'); renderFams(); renderInsumos(); }
+    else if (t.hasAttribute('data-preset')) preset(t.getAttribute('data-preset'));
+  });
+
+  renderFams(); renderInsumos(); render();
+})();
+</script>
+</body>
+</html>
